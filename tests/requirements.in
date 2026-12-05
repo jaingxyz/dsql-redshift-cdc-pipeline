@@ -1,0 +1,7 @@
+# Direct lint + test dependencies for CI and local testing.
+# Regenerate tests/requirements.txt with:
+#   uv pip compile tests/requirements.in --universal --generate-hashes -o tests/requirements.txt
+boto3>=1.44.19
+hypothesis>=6.170.29
+pytest>=9.2.0
+ruff>=0.7.4

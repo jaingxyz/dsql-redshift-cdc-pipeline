@@ -34,7 +34,7 @@ ENV PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
 
 # Copy requirements first so dependency installs cache between code edits.
 COPY --chmod=0644 requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 COPY --chmod=0644 order_simulator.py .
 

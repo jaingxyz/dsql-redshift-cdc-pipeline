@@ -1,0 +1,5 @@
+# Direct CloudFormation lint dependency for CI.
+# 1.51+ knows AWS::DSQL::Cluster.
+# Regenerate infra/requirements.txt with:
+#   uv pip compile infra/requirements.in --universal --generate-hashes -o infra/requirements.txt
+cfn-lint>=1.51.2

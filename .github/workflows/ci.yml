@@ -26,17 +26,14 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - name: Install ruff
-        run: pip install ruff==0.7.4
+      - name: Install lint + test deps (hash-pinned)
+        run: pip install --require-hashes -r tests/requirements.txt
 
       - name: Lint
         run: ruff check app/ tests/ --output-format=github
 
       - name: Format check
         run: ruff format --check app/ tests/
-
-      - name: Install test deps
-        run: pip install -r tests/requirements.txt
 
       - name: Test
         run: python -m pytest -q tests
@@ -68,10 +65,8 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - name: Install cfn-lint
-        # 1.51+ knows AWS::DSQL::Cluster. Older versions (e.g. 1.21) error
-        # with E3006 "Resource type does not exist". Don't downgrade.
-        run: pip install cfn-lint==1.51.2
+      - name: Install cfn-lint (hash-pinned)
+        run: pip install --require-hashes -r infra/requirements.txt
 
       - name: Lint CloudFormation templates
         run: cfn-lint infra/*.yaml
