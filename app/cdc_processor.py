@@ -55,9 +55,9 @@ DATABASE = os.environ["REDSHIFT_DATABASE"]
 PARAMS_PER_ROW = 5
 MAX_PARAMS_PER_STATEMENT = 200
 ROWS_PER_CHUNK = int(
-    os.environ.get("ROWS_PER_CHUNK", MAX_PARAMS_PER_STATEMENT // PARAMS_PER_ROW)
+    os.environ.get("ROWS_PER_CHUNK", str(MAX_PARAMS_PER_STATEMENT // PARAMS_PER_ROW))
 )
-STATEMENT_POLL_TIMEOUT_S = int(os.environ.get("STATEMENT_POLL_TIMEOUT_S", 25))
+STATEMENT_POLL_TIMEOUT_S = int(os.environ.get("STATEMENT_POLL_TIMEOUT_S", "25"))
 
 # Valid year 0001..9999 millisecond epoch bounds so malformed timestamps never
 # overflow Redshift BIGINT.

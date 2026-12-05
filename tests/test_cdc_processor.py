@@ -1,6 +1,5 @@
-import pytest
-
 import cdc_processor as cp
+import pytest
 from conftest import b64json, cdc
 
 

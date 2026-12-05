@@ -1,11 +1,10 @@
 import base64
 import json
 
-from hypothesis import given, settings, strategies as st
-
 import cdc_processor as cp
 import firehose_transform as ft
-
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 JSON_SCALAR = (
     st.none()
@@ -16,8 +15,10 @@ JSON_SCALAR = (
 )
 JSON_VALUE = st.recursive(
     JSON_SCALAR,
-    lambda children: st.lists(children, max_size=5)
-    | st.dictionaries(st.text(max_size=16), children, max_size=6),
+    lambda children: (
+        st.lists(children, max_size=5)
+        | st.dictionaries(st.text(max_size=16), children, max_size=6)
+    ),
     max_leaves=15,
 )
 

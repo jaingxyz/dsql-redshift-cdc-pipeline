@@ -18,6 +18,7 @@ on:
     paths:
       - app/Dockerfile
       - app/order_simulator.py
+      - app/requirements.in
       - app/requirements.txt
       - .github/workflows/build-simulator.yml
   workflow_dispatch:

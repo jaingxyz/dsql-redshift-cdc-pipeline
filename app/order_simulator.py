@@ -83,7 +83,7 @@ class SimulatorState:
 # ---------------------------------------------------------------------------
 
 # Refresh proactively at 14 min so a 15-min token never expires mid-query.
-CONN_REFRESH_S = int(os.environ.get("CONN_REFRESH_S", 14 * 60))
+CONN_REFRESH_S = int(os.environ.get("CONN_REFRESH_S", str(14 * 60)))
 
 
 def _generate_password() -> str:

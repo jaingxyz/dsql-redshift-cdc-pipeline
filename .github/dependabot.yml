@@ -8,10 +8,9 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     groups:
-      python-minor-and-patch:
-        update-types:
-          - minor
-          - patch
+      python-app-deps:
+        patterns:
+          - "*"
     labels:
       - dependencies
     commit-message:
@@ -25,6 +24,21 @@ updates:
     open-pull-requests-limit: 5
     groups:
       python-test-deps:
+        patterns:
+          - "*"
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: pip
+    directory: "/infra"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-infra-deps:
         patterns:
           - "*"
     labels:
