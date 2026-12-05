@@ -76,6 +76,9 @@ Simulator infra is up. The container image is built by GitHub Actions:
             or via the Actions tab "Run workflow" button.
   Auth:     short-lived OIDC token assuming ${ROLE_ARN}
 
+Set the repository variable so the workflow knows which role to assume:
+  gh variable set AWS_DEPLOY_ROLE_ARN --repo "${GITHUB_REPO}" --body "${ROLE_ARN}"
+
 To kick off the first build, commit + push these files (or click
 "Run workflow" once the workflow file exists on main).
 

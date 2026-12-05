@@ -4,7 +4,12 @@ import os
 import sys
 from pathlib import Path
 
-# The Lambdas read config at import time; give them harmless test values.
+# The Lambdas read config at import time; isolate from host AWS profiles and
+# give them harmless test values.
+os.environ.pop("AWS_PROFILE", None)
+os.environ.pop("AWS_DEFAULT_PROFILE", None)
+os.environ["AWS_CONFIG_FILE"] = "/dev/null"
+os.environ["AWS_SHARED_CREDENTIALS_FILE"] = "/dev/null"
 os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
 os.environ.setdefault("REDSHIFT_WORKGROUP", "test-wg")
 os.environ.setdefault("REDSHIFT_DATABASE", "dev")

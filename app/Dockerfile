@@ -11,7 +11,7 @@
 # scripts/05-deploy-simulator.sh wraps the above. The Dockerfile lives in
 # app/ so the build context is just the simulator code (not the whole repo).
 
-FROM --platform=linux/arm64 python:3.11-slim
+FROM --platform=linux/arm64 python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 # psycopg[binary] needs libpq at runtime; the binary wheel bundles it but
 # also needs libssl + libsasl. python:3.11-slim already has libssl.
@@ -33,10 +33,12 @@ RUN apt-get update \
 ENV PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
 
 # Copy requirements first so dependency installs cache between code edits.
-COPY requirements.txt .
+COPY --chmod=0644 requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY order_simulator.py .
+COPY --chmod=0644 order_simulator.py .
+
+USER nobody
 
 # Run forever at 1 TPS, reconnecting on token expiry. The Fargate task
 # definition can override --rate via command override if you want to

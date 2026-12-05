@@ -73,5 +73,5 @@ jobs:
         # with E3006 "Resource type does not exist". Don't downgrade.
         run: pip install cfn-lint==1.51.2
 
-      - name: Lint CloudFormation template
-        run: cfn-lint infra/cloudformation.yaml
+      - name: Lint CloudFormation templates
+        run: cfn-lint infra/*.yaml

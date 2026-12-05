@@ -70,8 +70,8 @@ Parameters:
     Default: jaingxyz/dsql-redshift-cdc-pipeline
     Description: >
       GitHub owner/repo allowed to assume the deploy role via OIDC. Only
-      the `main` branch and PRs against `main` are authorized; other refs
-      are denied by the role's trust policy condition.
+      the `main` branch is authorized; other refs (branches, PRs, tags,
+      forks) are denied by the role's trust policy condition.
     AllowedPattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 
 Resources:
@@ -109,7 +109,7 @@ Resources:
   # =========================================================================
   # GitHub Actions OIDC: allows the GitHub workflow to assume an IAM role
   # in this account (no long-lived secrets in GHA). Trust is scoped to
-  # the configured repo + ref (main branch and PRs against main).
+  # the configured repo's `main` branch only.
   #
   # ClientIdList must be exactly "sts.amazonaws.com" - the audience GHA
   # tokens are issued for. ThumbprintList is GitHub's CA cert thumbprint;
@@ -144,12 +144,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-              StringLike:
-                # Allow main branch and PRs targeting main. Anything else
-                # (other branches, tags, forks) is denied.
-                token.actions.githubusercontent.com:sub:
-                  - !Sub "repo:${GitHubRepo}:ref:refs/heads/main"
-                  - !Sub "repo:${GitHubRepo}:pull_request"
+                # Allow only the main branch. Anything else (PRs, other
+                # branches, tags, forks) is denied.
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepo}:ref:refs/heads/main"
       Policies:
         - PolicyName: EcrPushAndEcsDeploy
           PolicyDocument:
