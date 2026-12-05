@@ -2,5 +2,5 @@
 # against this repo). The Lambda function uses only `boto3`, which is
 # bundled in the Lambda runtime — no Lambda-side install needed.
 
-boto3>=1.44.10
+boto3>=1.44.16
 psycopg[binary]>=3.3.9

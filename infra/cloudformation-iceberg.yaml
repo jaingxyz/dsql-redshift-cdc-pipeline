@@ -78,7 +78,9 @@ Conditions:
   UseEnhancedFanOut: !Equals [!Ref EnhancedFanOut, "true"]
   HasBucketSuffix: !Not [!Equals [!Ref BucketSuffix, ""]]
   WantFirehose: !Equals [!Ref EnableFirehose, "true"]
-  WantFirehoseStream: !Equals [!Ref EnableFirehoseStream, "true"]
+  WantFirehoseStream: !And
+    - !Condition WantFirehose
+    - !Equals [!Ref EnableFirehoseStream, "true"]
 
 Resources:
   # =========================================================================

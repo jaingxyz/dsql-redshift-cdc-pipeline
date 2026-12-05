@@ -18,6 +18,31 @@ updates:
       prefix: chore
       include: scope
 
+  - package-ecosystem: pip
+    directory: "/tests"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-test-deps:
+        patterns:
+          - "*"
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: docker
+    directory: "/app"
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+
   # GitHub Actions versions (we pin to commit SHAs; Dependabot bumps the SHA
   # comments in lockstep with the tag's underlying commit).
   - package-ecosystem: github-actions

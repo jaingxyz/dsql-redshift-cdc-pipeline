@@ -53,28 +53,69 @@ import time
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
+# Valid year 0001..9999 millisecond epoch bounds so malformed timestamps never
+# overflow Iceberg int64 microsecond columns.
+MIN_TS_MS = -62_135_596_800_000
+MAX_TS_MS = 253_402_300_799_000
 
-def _row_for_op(payload: dict):
+
+def _sanitize_log(value: object) -> str:
+    return str(value).replace("\r", "\\r").replace("\n", "\\n")[:64]
+
+
+def _reject_json_constant(constant: str):
+    raise ValueError(f"Non-standard JSON constant: {constant}")
+
+
+def _is_valid_record_id(record_id: object) -> bool:
+    if record_id is None or isinstance(record_id, (bool, dict, list)):
+        return False
+    return str(record_id) != ""
+
+
+def _parse_ts_ms(ts_ms: object) -> int | None:
+    if ts_ms is None or isinstance(ts_ms, bool):
+        return None
+    if isinstance(ts_ms, float):
+        if not ts_ms.is_integer():
+            return None
+        val = int(ts_ms)
+    elif isinstance(ts_ms, (int, str)):
+        try:
+            val = int(ts_ms)
+        except ValueError:
+            return None
+    else:
+        return None
+    if not (MIN_TS_MS <= val <= MAX_TS_MS):
+        return None
+    return val
+
+
+def _row_for_op(payload: object):
     """Extract (op, row_dict) from a CDC payload, or None if unprocessable.
 
     Mirrors cdc_processor._row_for_op: only "c" (create; also carries
     UPDATEs in preview) and "d" (delete) are processable.
     """
+    if not isinstance(payload, dict):
+        logger.warning("Dropping non-object payload: %s", type(payload).__name__)
+        return None
     op = payload.get("op")
     if op == "c":
         row = payload.get("after")
     elif op == "d":
         row = payload.get("before")
     else:
-        logger.warning("Dropping unknown op: %s", op)
+        logger.warning("Dropping unknown op: %s", _sanitize_log(op))
         return None
-    if not row:
-        logger.warning("Dropping op=%s with empty row payload", op)
+    if not isinstance(row, dict) or not row:
+        logger.warning("Dropping op=%s with empty or non-object row payload", op)
         return None
     return (op, row)
 
 
-def _reshape(payload: dict, ingested_us: int):
+def _reshape(payload: object, ingested_us: int):
     """Map a DSQL CDC payload to the Iceberg column shape, or None to drop."""
     result = _row_for_op(payload)
     if not result:
@@ -82,30 +123,32 @@ def _reshape(payload: dict, ingested_us: int):
     op, row = result
 
     record_id = row.get("id")
-    ts_ms = payload.get("ts_ms")
-    if record_id is None or ts_ms is None:
-        # No PK or no commit timestamp: same poison guard as the hot path.
+    ts_ms = _parse_ts_ms(payload.get("ts_ms"))
+    if not _is_valid_record_id(record_id) or ts_ms is None:
+        # No PK or no valid commit timestamp: same poison guard as the hot path.
         # Logging field presence (not values) keeps PK/timestamps out of
         # CloudWatch - sample-grade hygiene. Bump to DEBUG and log values
         # if you need them for one-off debugging.
         logger.warning(
             "Dropping op=%s payload - id_present=%s ts_present=%s",
             op,
-            record_id is not None,
+            _is_valid_record_id(record_id),
             ts_ms is not None,
         )
         return None
 
-    source = payload.get("source", {})
+    raw_source = payload.get("source")
+    table = raw_source.get("table") if isinstance(raw_source, dict) else None
+    source_table = table if isinstance(table, str) and table else "unknown"
     return {
-        "source_table": source.get("table", "unknown"),
+        "source_table": source_table,
         "operation": op,
         "record_id": str(record_id),
         # Full row state as a JSON string; Iceberg column is `string`,
         # mirroring the hot path's SUPER event_data.
         "event_data": json.dumps(row),
         # Firehose wants Iceberg timestamps in microseconds.
-        "commit_timestamp": int(ts_ms) * 1000,
+        "commit_timestamp": ts_ms * 1000,
         "ingested_at": ingested_us,
     }
 
@@ -117,14 +160,22 @@ def lambda_handler(event, context):
 
     out = []
     ok = dropped = 0
-    for record in event.get("records", []):
+    records = event.get("records") if isinstance(event, dict) else None
+    for record in records if isinstance(records, list) else []:
+        if not isinstance(record, dict) or "recordId" not in record:
+            dropped += 1
+            continue
         rid = record["recordId"]
         try:
             raw = base64.b64decode(record["data"])
-            payload = json.loads(raw)
+            payload = json.loads(raw, parse_constant=_reject_json_constant)
         except (KeyError, TypeError, ValueError, binascii.Error) as e:
             # Undecodable: drop rather than poison the error bucket.
-            logger.warning("Dropping undecodable record %s: %s", rid, e)
+            logger.warning(
+                "Dropping undecodable record %s: %s",
+                _sanitize_log(rid),
+                _sanitize_log(e),
+            )
             out.append({"recordId": rid, "result": "Dropped"})
             dropped += 1
             continue

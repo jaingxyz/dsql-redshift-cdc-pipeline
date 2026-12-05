@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 .pytest_cache/
+.hypothesis/
 *.py[cod]
 *$py.class
 *.egg-info/
