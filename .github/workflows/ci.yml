@@ -38,6 +38,9 @@ jobs:
       - name: Test
         run: python -m pytest -q tests
 
+      - name: Coverage-guided fuzz smoke test (Atheris)
+        run: python tests/fuzz_atheris.py -atheris_runs=500
+
   shell:
     name: shellcheck
     runs-on: ubuntu-latest
