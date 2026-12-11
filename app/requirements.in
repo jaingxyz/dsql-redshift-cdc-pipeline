@@ -1,5 +1,5 @@
 # Direct runtime dependencies for the order simulator.
 # Regenerate app/requirements.txt with:
 #   uv pip compile app/requirements.in --universal --generate-hashes -o app/requirements.txt
-boto3>=1.44.19
-psycopg[binary]>=3.3.9
+boto3>=1.44.20
+psycopg[binary]>=3.3.10
