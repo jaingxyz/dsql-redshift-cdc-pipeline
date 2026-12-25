@@ -2,4 +2,4 @@
 # 1.51+ knows AWS::DSQL::Cluster.
 # Regenerate infra/requirements.txt with:
 #   uv pip compile infra/requirements.in --universal --generate-hashes -o infra/requirements.txt
-cfn-lint>=1.63.0
+cfn-lint>=1.64.0
