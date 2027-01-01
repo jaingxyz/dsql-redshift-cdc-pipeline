@@ -11,7 +11,7 @@
 # scripts/05-deploy-simulator.sh wraps the above. The Dockerfile lives in
 # app/ so the build context is just the simulator code (not the whole repo).
 
-FROM --platform=linux/arm64 python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+FROM --platform=linux/arm64 python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 # psycopg[binary] needs libpq at runtime; the binary wheel bundles it but
 # also needs libssl + libsasl. python:3.11-slim already has libssl.
